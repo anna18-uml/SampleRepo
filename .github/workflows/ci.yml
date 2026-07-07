@@ -1,0 +1,36 @@
+name: CI Build & Test
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ "**" ]
+
+jobs:
+  build-and-test:
+    name: Restore, Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore SampleRepo.sln
+
+      - name: Build
+        run: dotnet build SampleRepo.sln --no-restore --configuration Release
+
+      - name: Run unit tests
+        run: dotnet test SampleRepo.sln --no-build --configuration Release --verbosity normal
+
+      - name: Publish build status
+        if: always()
+        run: |
+          echo "Build Status: ${{ job.status }}"
+          echo "Triggered by: ${{ github.event_name }} on ${{ github.ref }}"
